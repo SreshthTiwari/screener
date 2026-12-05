@@ -1,0 +1,11 @@
+.venv/
+node_modules/
+__pycache__/
+*.pyc
+.pytest_cache/
+.DS_Store
+# regenerable: `python -m screener.cli update|backtest|optimize|model`
+data/raw/
+data/meta/
+results/
+frontend/dist/
