@@ -1,9 +1,30 @@
+export const STATIC = !!import.meta.env.VITE_STATIC
+export const safeName = (s: string) => s.replace(/[^A-Za-z0-9._-]/g, '_')   // matches scripts/export_static.py
+const cache: Record<string, Promise<any>> = {}
+const file = (path: string) => (cache[path] ??= fetch(import.meta.env.BASE_URL + 'data/' + path).then(r => { if (!r.ok) throw new Error(`${r.status} ${path}`); return r.json() }))
+
+/** Static (GitHub Pages) mode: map each API route to its exported JSON file. */
+async function staticRoute(url: string, body: any): Promise<any> {
+  const [path, qs] = url.split('?'); const parts = path.replace(/^\/api\//, '').split('/')
+  const q = new URLSearchParams(qs || '')
+  switch (parts[0]) {
+    case 'meta': return file('meta.json')
+    case 'screen': return file(`${body.market}/screen.json`)
+    case 'sectors': case 'backtest': case 'optimization': case 'model': case 'monthly': return file(`${parts[1]}/${parts[0]}.json`)
+    case 'stock': return file(`${parts[1]}/stock/${safeName(decodeURIComponent(parts[2]))}.json`)
+    case 'curves': { const d = await file(`${parts[1]}/curves/${safeName(q.get('key')!)}.json`); return { benchmark: d.benchmark, series: d.variants[q.get('variant')!] } }
+  }
+  throw new Error('not available in the static build: ' + url)
+}
+
 export const post = async (url: string, body: any = {}) => {
+  if (STATIC) return staticRoute(url, body)
   const r = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
   if (!r.ok) throw new Error(`${r.status} ${await r.text()}`)
   return r.json()
 }
 export const get = async (url: string) => {
+  if (STATIC) return staticRoute(url, {})
   const r = await fetch(url)
   if (!r.ok) throw new Error(`${r.status} ${(await r.text()).slice(0, 200)}`)
   return r.json()

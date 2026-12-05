@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { get, post, pct, pctp, num, cls } from './api'
+import { STATIC, get, post, pct, pctp, num, cls } from './api'
 import Detail from './Detail'
 import Settings from './Settings'
 import Backtest from './Backtest'
@@ -61,7 +61,7 @@ export default function App() {
     <header><h1>Swing Screener</h1>
       <div className="seg">{Object.entries(meta.markets).map(([k, v]: any) => <button key={k} className={market === k ? 'on' : ''} onClick={() => setMarket(k)}>{v.label}</button>)}</div>
       {data && !NOSCREEN.includes(tab) && <span className="mut">Data as of <b style={{ color: 'var(--tx)' }}>{data.date}</b> · {data.eligible}/{data.universe} pass eligibility</span>}
-      <span style={{ flex: 1 }} /><button className="btn" onClick={() => setShowSet(!showSet)}>⚙ Thresholds{(Object.keys(ov.eligibility).length || Object.keys(ov.strategies).length) ? ' •' : ''}</button></header>
+      <span style={{ flex: 1 }} />{STATIC && meta.static && <span className="mut small">static snapshot · exported {meta.static.exported}</span>}{!STATIC && <button className="btn" onClick={() => setShowSet(!showSet)}>⚙ Thresholds{(Object.keys(ov.eligibility).length || Object.keys(ov.strategies).length) ? ' •' : ''}</button>}</header>
     <nav>{TABS.map(([k, l]) => <button key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l}</button>)}</nav>
     <main>
       {showSet && !NOSCREEN.includes(tab) && <Settings key={market} meta={meta} market={market} applied={ov} onApply={o => { setOv(o) }} />}

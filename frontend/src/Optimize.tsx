@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { get, post, pct, pctp, num, cls } from './api'
+import { STATIC, get, post, pct, pctp, num, cls } from './api'
 import { Heat, Bars } from './charts'
 
 const STRAT = (meta: any, k: string) => meta.strategies[k]?.name ?? k
@@ -24,7 +24,7 @@ export default function Optimize({ market, meta }: { market: string; meta: any }
     <div className="warn small">Protocol: chronological split — final {o ? '20%' : ''} of history is an <b>untouched test set</b> evaluated once; rolling walk-forward folds (3y train / 1y validation / 25-day embargo, trades overlapping the boundary purged);
       objective = annualised net return on deployed capital, subject to min trades, max drawdown and liquidity; the chosen configuration maximises mean(val) − λ·std(val) blended with a smooth additive surrogate to avoid narrow peaks.</div>
     <div className="bar"><div className="seg">{Object.keys(meta.strategies).map(k => <button key={k} className={sid === k ? 'on' : ''} onClick={() => setSid(k)}>{meta.strategies[k].short}</button>)}</div>
-      <button className="btn" onClick={run} disabled={job?.status === 'running'}>{job?.status === 'running' ? 'Optimising…' : `Re-run optimisation (${meta.strategies[sid].short})`}</button>{job && job.status !== 'running' && <span className="chip">{job.status}</span>}</div>
+      {!STATIC && <><button className="btn" onClick={run} disabled={job?.status === 'running'}>{job?.status === 'running' ? 'Optimising…' : `Re-run optimisation (${meta.strategies[sid].short})`}</button>{job && job.status !== 'running' && <span className="chip">{job.status}</span>}</>}</div>
     {err && <div className="warn">{err}</div>}{!o && !err && <div className="mut">Loading…</div>}
     {r?.error && <div className="warn">{r.error}</div>}
     {r && !r.error && <>
